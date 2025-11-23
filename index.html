@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Final Comprehensive AI B2B Decision Calculator with Dual Justification</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; margin: 20px; background-color: #f4f7f9; }
+        .container { max-width: 1200px; margin: auto; background: white; padding: 30px; border-radius: 12px; box-shadow: 0 6px 20px rgba(0, 0, 0, 0.1); }
+        h1 { color: #1e3a8a; text-align: center; margin-bottom: 30px; border-bottom: 3px solid #007bff; padding-bottom: 15px; }
+        .calculator-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 30px; }
+        .input-panel { padding: 25px; border: 1px solid #cce5ff; border-radius: 8px; background-color: #f8faff; }
+        .output-panel { padding: 25px; border: 1px solid #cce5ff; border-radius: 8px; background-color: #e6f7ff; }
+        .section h2 { margin-top: 0; color: #1e3a8a; margin-bottom: 15px; font-size: 1.5em; }
+        label { display: block; margin-top: 12px; font-weight: 600; color: #333; font-size: 0.9em; }
+        input[type="number"], select { width: 95%; padding: 10px; margin-top: 5px; border: 1px solid #a8c8e8; border-radius: 5px; box-sizing: border-box; background-color: white; }
+        .output-box { margin-top: 20px; padding: 15px; border-radius: 6px; font-size: 1.1em; background-color: #fff; border: 1px solid #ddd; }
+        #finalScore, #finalCLV { font-size: 2.2em; font-weight: 700; color: #007bff; display: block; margin-top: 5px; }
+        .action-text { margin-top: 15px; font-style: italic; font-weight: 600; padding: 10px; border-radius: 4px; }
+        .input-group { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+
+        /* Justification Modal Styles */
+        .modal { display: none; position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%; overflow: auto; background-color: rgba(0,0,0,0.4); }
+        .modal-content { background-color: #fefefe; margin: 5% auto; padding: 20px; border: 1px solid #888; width: 85%; max-width: 800px; border-radius: 8px; box-shadow: 0 5px 15px rgba(0,0,0,0.3); }
+        .close { color: #aaa; float: right; font-size: 28px; font-weight: bold; }
+        .close:hover, .close:focus { color: #000; text-decoration: none; cursor: pointer; }
+        
+        /* Tabs for Justification */
+        .tab { overflow: hidden; border: 1px solid #ccc; background-color: #f1f1f1; border-radius: 5px 5px 0 0; }
+        .tab button { background-color: inherit; float: left; border: none; outline: none; cursor: pointer; padding: 14px 16px; transition: 0.3s; font-size: 17px; }
+        .tab button:hover { background-color: #ddd; }
+        .tab button.active { background-color: #ccc; }
+        .tabcontent { display: none; padding: 6px 12px; border: 1px solid #ccc; border-top: none; }
+
+        .justification-table th, .justification-table td { padding: 8px; text-align: left; border-bottom: 1px solid #ddd; }
+        .justification-table th { background-color: #e6f7ff; }
+        .score-header { display: flex; align-items: center; justify-content: space-between; }
+        .justification-button { background-color: #007bff; color: white; border: none; padding: 8px 12px; text-align: center; text-decoration: none; display: inline-block; font-size: 14px; border-radius: 5px; cursor: pointer; margin-left: 10px; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>🎯 AI-Driven B2B Decision Calculator</h1>
+    
+    <div class="calculator-grid">
+        
+        <div class="input-panel">
+            <h2>📝 Lead & Account Data Input (12 Parameters)</h2>
+
+            <div class="input-group">
+                <div>
+                    <label for="p_industry">Industry (Fit Score):</label>
+                    <select id="p_industry" onchange="calculate()">
+                        <option value="20" data-clv-adj="100000" selected>Technology/SaaS</option>
+                        <option value="15" data-clv-adj="150000">Finance/Banking</option>
+                        <option value="10" data-clv-adj="75000">Healthcare/Pharma</option>
+                        <option value="5" data-clv-adj="25000">Manufacturing/Logistics</option>
+                        <option value="0" data-clv-adj="0">Retail/Hospitality</option>
+                    </select>
+
+                    <label for="p_revenue">Annual Revenue / Funding (M$):</label>
+                    <input type="number" id="p_revenue" value="25" min="1" oninput="calculate()">
+
+                    <label for="p_size">Company Size (Employees):</label>
+                    <input type="number" id="p_size" value="1000" min="100" oninput="calculate()">
+
+                    <label for="p_role">Role / Seniority Level:</label>
+                    <select id="p_role" onchange="calculate()">
+                        <option value="30">C-Suite / Founder</option>
+                        <option value="20" selected>VP / Director</option>
+                        <option value="10">Manager</option>
+                        <option value="5">Analyst / Staff</option>
+                    </select>
+
+                    <label for="p_tech_stack">Tech Stack Compatibility:</label>
+                    <select id="p_tech_stack" onchange="calculate()">
+                        <option value="10" selected>High (Integrates with us)</option>
+                        <option value="5">Medium</option>
+                        <option value="0">Low (No known overlap)</option>
+                    </select>
+
+                    <label for="p_fit_score">ICP Fit Score (1-10):</label>
+                    <input type="number" id="p_fit_score" value="8" min="1" max="10" oninput="calculate()">
+                </div>
+                
+                <div>
+                    <label for="p_pages">Pages Viewed (Pricing, Case Study):</label>
+                    <input type="number" id="p_pages" value="5" min="0" oninput="calculate()">
+
+                    <label for="p_emails">Emails Opened (Last 30 days):</label>
+                    <input type="number" id="p_emails" value="3" min="0" oninput="calculate()">
+
+                    <label for="p_demo">Demo Request / Contact Form:</label>
+                    <select id="p_demo" onchange="calculate()">
+                        <option value="50">YES (Highest Intent)</option>
+                        <option value="0" selected>NO</option>
+                    </select>
+
+                    <label for="p_activity">Days Since Last Activity:</label>
+                    <input type="number" id="p_activity" value="3" min="0" oninput="calculate()">
+
+                    <label for="p_contract">Initial Contract Length (Years):</label>
+                    <input type="number" id="p_contract" value="3" min="1" oninput="calculate()">
+                    
+                    <label for="p_budget">Budget Size ($000s):</label>
+                    <input type="number" id="p_budget" value="150" min="10" step="10" oninput="calculate()">
+                </div>
+            </div>
+        </div>
+
+        <div class="output-panel">
+            
+            <div class="section">
+                <div class="score-header">
+                    <h2>⚡ Lead Score & Priority</h2>
+                    <button class="justification-button" onclick="openModal('leadScore')">Why this Score?</button>
+                </div>
+                <p><strong>Predicted Conversion Score (0-100):</strong></p>
+                <span id="finalScore">0</span>
+                <p class="action-text" id="priorityAction">Calculating priority...</p>
+            </div>
+            
+            <hr style="margin: 25px 0;">
+            <div class="section">
+                <div class="score-header">
+                    <h2>💰 CLV Prediction & Strategy</h2>
+                    <button class="justification-button" onclick="openModal('clvPrediction')">Why this Value?</button>
+                </div>
+                <p><strong>Estimated Customer Lifetime Value:</strong></p>
+                <span id="finalCLV">$0</span>
+                <p class="action-text" id="valueStrategy">Calculating value strategy...</p>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<div id="justificationModal" class="modal">
+    <div class="modal-content">
+        <span class="close" onclick="closeModal()">&times;</span>
+        
+        <div class="tab">
+            <button class="tablinks active" onclick="openTab(event, 'LeadScoreTab')">Lead Scoring Breakdown</button>
+            <button class="tablinks" onclick="openTab(event, 'CLVPredictionTab')">CLV Prediction Breakdown</button>
+        </div>
+
+        <div id="LeadScoreTab" class="tabcontent" style="display: block;">
+            <h3>Lead Score Justification: Conversion Probability</h3>
+            <p>Final Score: <strong id="modalFinalScore">0</strong></p>
+            <table class="justification-table" style="width: 100%">
+                <thead>
+                    <tr><th>Factor Category</th><th>Value/Input</th><th>Points Added</th></tr>
+                </thead>
+                <tbody id="leadScoreBody"></tbody>
+            </table>
+            <p style="font-size: 0.9em; margin-top: 15px;">*Points reflect the simulated weight assigned by the AI model based on conversion likelihood. **Max possible points: 100**.</p>
+        </div>
+
+        <div id="CLVPredictionTab" class="tabcontent">
+            <h3>CLV Justification: Lifetime Value Estimation</h3>
+            <p>Final CLV: <strong id="modalFinalCLV">$0</strong></p>
+            <table class="justification-table" style="width: 100%">
+                <thead>
+                    <tr><th>Factor</th><th>Calculation Basis</th><th>Contribution to Total</th></tr>
+                </thead>
+                <tbody id="clvBody"></tbody>
+            </table>
+            <p style="font-size: 0.9em; margin-top: 15px;">*CLV is calculated as: (Annual Revenue Est. $\times$ Contract Length) $+$ Industry Bonus.</p>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Global variables to store current breakdown values
+    let currentLeadBreakdown = {};
+    let currentCLVBreakdown = {};
+    let currentFinalScore = 0;
+    let currentFinalCLV = 0;
+
+    function calculate() {
+        // --- 1. GET ALL INPUTS ---
+        const pIndustry = parseInt(document.getElementById('p_industry').value) || 0;
+        const pIndustryCLVAdj = parseInt(document.getElementById('p_industry').options[document.getElementById('p_industry').selectedIndex].getAttribute('data-clv-adj')) || 0;
+        const pRevenue = parseInt(document.getElementById('p_revenue').value) || 1;
+        const pSize = parseInt(document.getElementById('p_size').value) || 100;
+        const pRole = parseInt(document.getElementById('p_role').value) || 0;
+        const pTechStack = parseInt(document.getElementById('p_tech_stack').value) || 0;
+        const pFitScore = parseInt(document.getElementById('p_fit_score').value) || 0;
+        const pPages = parseInt(document.getElementById('p_pages').value) || 0;
+        const pEmails = parseInt(document.getElementById('p_emails').value) || 0;
+        const pDemo = parseInt(document.getElementById('p_demo').value) || 0;
+        const pActivity = parseInt(document.getElementById('p_activity').value) || 0;
+        const pContract = parseInt(document.getElementById('p_contract').value) || 1;
+        const pBudget = parseInt(document.getElementById('p_budget').value) * 1000 || 10000;
+
+        // --- 2. LEAD SCORING LOGIC ---
+        
+        let revenueWeight = Math.min(20, Math.floor(pRevenue / 5));
+        let fitWeight = pFitScore * 2;
+        let firmographicScore = pIndustry + revenueWeight + pTechStack + fitWeight; // Max ~70
+        
+        let roleWeight = pRole; // Max 30
+        let pagesWeight = Math.min(10, pPages * 2); 
+        let emailsWeight = Math.min(5, pEmails); 
+        let recencyWeight = (pActivity <= 3) ? 10 : (pActivity <= 7) ? 5 : 0; 
+        let behaviorScore = pagesWeight + emailsWeight + recencyWeight; // Max 25
+
+        let rawScore = firmographicScore + roleWeight + behaviorScore + pDemo;
+        let finalScore = Math.min(100, Math.max(0, rawScore)); 
+        currentFinalScore = finalScore;
+
+        // --- Store Lead Breakdown ---
+        currentLeadBreakdown = [
+            { factor: "Firmographic Fit (Industry/ICP)", value: document.getElementById('p_industry').options[document.getElementById('p_industry').selectedIndex].text + ' / ICP ' + pFitScore, points: firmographicScore },
+            { factor: "Revenue Power", value: pRevenue + ' M$', points: revenueWeight },
+            { factor: "Role / Seniority", value: document.getElementById('p_role').options[document.getElementById('p_role').selectedIndex].text, points: roleWeight },
+            { factor: "Engagement (Pages/Emails)", value: pPages + ' Pages, ' + pEmails + ' Emails', points: pagesWeight + emailsWeight },
+            { factor: "Activity Recency", value: pActivity + ' days ago', points: recencyWeight },
+            { factor: "High Intent Action", value: document.getElementById('p_demo').options[document.getElementById('p_demo').selectedIndex].text, points: pDemo },
+        ];
+
+
+        // --- 3. CLV PREDICTION LOGIC ---
+        
+        // Annual Revenue Estimation
+        let sizeCLVAdjustment = Math.min(30000, pSize * 5); // Larger company = higher annual spend (Max $30k)
+        let baseAnnualRevenue = (pBudget * 750) + sizeCLVAdjustment; // 75% of budget size contributes (pBudget is in $000s)
+        
+        // Total CLV Calculation
+        let predictedCLV = (baseAnnualRevenue * pContract) + pIndustryCLVAdj;
+        predictedCLV = Math.max(1000, predictedCLV); 
+        currentFinalCLV = predictedCLV;
+
+        // --- Store CLV Breakdown ---
+        currentCLVBreakdown = [
+            { factor: "Base Annual Revenue Est.", basis: '75% of Budget + Size Adj.', contribution: baseAnnualRevenue },
+            { factor: "Contract Duration Multiplier", basis: pContract + ' Years', contribution: baseAnnualRevenue * (pContract - 1) }, // Show the extra revenue from duration
+            { factor: "Industry CLV Bonus", basis: document.getElementById('p_industry').options[document.getElementById('p_industry').selectedIndex].text, contribution: pIndustryCLVAdj },
+        ];
+
+
+        // --- 4. DISPLAY OUTPUTS ---
+        document.getElementById('finalScore').textContent = finalScore.toFixed(0);
+        document.getElementById('finalCLV').textContent = '$' + predictedCLV.toFixed(0).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+
+        // Priority Action Logic
+        let actionText = '';
+        let actionColor = '';
+        if (finalScore >= 85) {
+            actionText = "🔥🔥🔥 URGENT PRIORITY: C-Suite/VP Follow-up NOW."; actionColor = '#880000';
+        } else if (finalScore >= 60) {
+            actionText = "⭐ HIGH PRIORITY: Senior BDR Assignment & Outreach."; actionColor = '#ff6600';
+        } else {
+            actionText = "📈 LOW/MEDIUM PRIORITY: Targeted Nurturing."; actionColor = '#007bff';
+        }
+        document.getElementById('priorityAction').textContent = actionText;
+        document.getElementById('priorityAction').style.backgroundColor = actionColor + '15';
+        document.getElementById('priorityAction').style.color = actionColor;
+
+        // Value Strategy Logic
+        let strategyText = '';
+        let clvColor = '';
+        if (predictedCLV >= 150000) {
+            strategyText = "👑 DIAMOND TIER: Executive Sponsorship & Bespoke Service."; clvColor = '#006400';
+        } else if (predictedCLV >= 60000) {
+            strategyText = "✨ GOLD TIER: Dedicated Account Manager and Upsell Focus."; clvColor = '#B8860B';
+        } else {
+            strategyText = "🌱 SILVER TIER: Efficient Digital Account Management."; clvColor = '#333';
+        }
+        document.getElementById('valueStrategy').textContent = strategyText;
+        document.getElementById('valueStrategy').style.color = clvColor;
+        document.getElementById('valueStrategy').style.backgroundColor = clvColor + '15';
+    }
+
+    // --- Modal Functions ---
+    function openModal(tabName) {
+        document.getElementById('modalFinalScore').textContent = currentFinalScore.toFixed(0);
+        document.getElementById('modalFinalCLV').textContent = '$' + currentFinalCLV.toFixed(0).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+
+        // Populate Lead Score Table
+        const lsBody = document.getElementById('leadScoreBody');
+        lsBody.innerHTML = '';
+        let lsTotalPoints = 0;
+        currentLeadBreakdown.forEach(item => {
+            const row = lsBody.insertRow();
+            row.insertCell().textContent = item.factor;
+            row.insertCell().textContent = item.value;
+            row.insertCell().textContent = item.points.toFixed(0);
+            if (item.points > 0) row.cells[2].style.color = '#008000';
+            lsTotalPoints += item.points;
+        });
+        const lsTotalRow = lsBody.insertRow();
+        lsTotalRow.style.fontWeight = 'bold';
+        lsTotalRow.insertCell().textContent = "TOTAL RAW SCORE";
+        lsTotalRow.insertCell().textContent = "";
+        lsTotalRow.insertCell().textContent = lsTotalPoints.toFixed(0);
+        
+        // Populate CLV Table
+        const clvBody = document.getElementById('clvBody');
+        clvBody.innerHTML = '';
+        currentCLVBreakdown.forEach(item => {
+            const row = clvBody.insertRow();
+            row.insertCell().textContent = item.factor;
+            row.insertCell().textContent = item.basis;
+            row.insertCell().textContent = '$' + item.contribution.toFixed(0).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+        });
+
+        // Add final CLV row
+        const clvTotalRow = clvBody.insertRow();
+        clvTotalRow.style.fontWeight = 'bold';
+        clvTotalRow.insertCell().textContent = "FINAL PREDICTED CLV";
+        clvTotalRow.insertCell().textContent = "";
+        clvTotalRow.insertCell().textContent = '$' + currentFinalCLV.toFixed(0).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+
+
+        document.getElementById('justificationModal').style.display = "block";
+        openTab(null, tabName === 'clvPrediction' ? 'CLVPredictionTab' : 'LeadScoreTab');
+    }
+
+    function closeModal() {
+        document.getElementById('justificationModal').style.display = "none";
+    }
+
+    function openTab(evt, tabName) {
+        let i, tabcontent, tablinks;
+        tabcontent = document.getElementsByClassName("tabcontent");
+        for (i = 0; i < tabcontent.length; i++) {
+            tabcontent[i].style.display = "none";
+        }
+        tablinks = document.getElementsByClassName("tablinks");
+        for (i = 0; i < tablinks.length; i++) {
+            tablinks[i].className = tablinks[i].className.replace(" active", "");
+        }
+        document.getElementById(tabName).style.display = "block";
+        if (evt) evt.currentTarget.className += " active";
+        else document.querySelector(`.tablinks[onclick*="${tabName}"]`).className += " active";
+    }
+
+    // Run calculation once on load to populate initial values
+    calculate();
+</script>
+
+</body>
+</html>
